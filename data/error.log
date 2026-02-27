@@ -1,0 +1,25 @@
+[2026-02-26 22:19:12 +0530] [33636] [INFO] Starting gunicorn 25.1.0
+[2026-02-26 22:19:12 +0530] [33636] [INFO] Listening at: http://0.0.0.0:5000 (33636)
+[2026-02-26 22:19:12 +0530] [33636] [INFO] Using worker: sync
+[2026-02-26 22:19:12 +0530] [33636] [INFO] Control socket listening at /home/zenx/Desktop/main_growth/gunicorn.ctl
+[2026-02-26 22:19:12 +0530] [33639] [INFO] Booting worker with pid: 33639
+[2026-02-26 22:19:12 +0530] [33640] [INFO] Booting worker with pid: 33640
+[2026-02-26 22:19:12 +0530] [33641] [INFO] Booting worker with pid: 33641
+[2026-02-26 22:19:12 +0530] [33642] [INFO] Booting worker with pid: 33642
+[2026-02-26 23:15:04 +0530] [33639] [INFO] Worker exiting (pid: 33639)
+[2026-02-26 23:15:04 +0530] [33640] [INFO] Worker exiting (pid: 33640)
+[2026-02-26 23:15:04 +0530] [33636] [INFO] Handling signal: term
+[2026-02-26 23:15:04 +0530] [33641] [INFO] Worker exiting (pid: 33641)
+[2026-02-26 23:15:04 +0530] [33642] [INFO] Worker exiting (pid: 33642)
+[2026-02-26 23:15:04 +0530] [33636] [INFO] Worker (pid:33639) was sent SIGTERM!
+[2026-02-26 23:15:04 +0530] [33636] [INFO] Worker (pid:33640) was sent SIGTERM!
+[2026-02-26 23:15:04 +0530] [33636] [INFO] Worker (pid:33641) was sent SIGTERM!
+[2026-02-26 23:15:05 +0530] [33636] [INFO] Shutting down: Master
+[2026-02-27 15:06:58 +0530] [7314] [INFO] Starting gunicorn 25.1.0
+[2026-02-27 15:06:58 +0530] [7314] [INFO] Listening at: http://0.0.0.0:5000 (7314)
+[2026-02-27 15:06:58 +0530] [7314] [INFO] Using worker: sync
+[2026-02-27 15:06:58 +0530] [7314] [INFO] Control socket listening at /home/zenx/Desktop/main_growth/gunicorn.ctl
+[2026-02-27 15:06:58 +0530] [7316] [INFO] Booting worker with pid: 7316
+[2026-02-27 15:06:58 +0530] [7317] [INFO] Booting worker with pid: 7317
+[2026-02-27 15:06:58 +0530] [7318] [INFO] Booting worker with pid: 7318
+[2026-02-27 15:06:58 +0530] [7319] [INFO] Booting worker with pid: 7319

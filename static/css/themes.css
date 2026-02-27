@@ -1,0 +1,19 @@
+/* Professional Theme Transitions */
+:root {
+    color-scheme: light dark;
+}
+
+body {
+    transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+/* Specific theme overrides if needed beyond root tokens */
+[data-theme='dark'] .sidebar {
+    background: rgba(15, 23, 42, 0.8);
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+[data-theme='light'] .sidebar {
+    background: rgba(255, 255, 255, 0.8);
+    border-right: 1px solid rgba(0, 0, 0, 0.05);
+}

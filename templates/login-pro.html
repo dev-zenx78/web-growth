@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Login - Growth Tracker Pro</title>
+    <link rel="stylesheet" href="/static/css/professional.css">
+</head>
+<body>
+  <div style="max-width:520px;margin:4rem auto;padding:2rem;background:#fff;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.06)">
+    <h1 style="margin:0 0 1rem">Sign in or create profile</h1>
+    {% if error %}
+      <div style="background:#fee2e2;padding:0.75rem;border-radius:8px;margin-bottom:1rem;color:#991b1b">{{ error }}</div>
+    {% endif %}
+    <form method="post" action="{{ url_for('login') }}">
+      <div style="margin-bottom:0.75rem">
+        <label>Email</label><br>
+        <input name="email" type="email" required style="width:100%;padding:0.5rem;border:1px solid #e6e9ef;border-radius:8px">
+      </div>
+      <div style="margin-bottom:0.75rem">
+        <label>Display name (optional)</label><br>
+        <input name="name" type="text" style="width:100%;padding:0.5rem;border:1px solid #e6e9ef;border-radius:8px">
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:center">
+        <button class="btn btn-primary" type="submit">Continue</button>
+        <a href="/" style="color:#64748b">Back</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

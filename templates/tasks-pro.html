@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+
+    <!-- Server-side auth used; show user when available -->
+    {% if user %}
+    <script>console.log('signed in as {{ user.name }}');</script>
+    {% endif %}
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="/static/css/professional.css">
+    <link rel="stylesheet" href="/static/css/themes.css">
+    <link rel="stylesheet" href="/static/css/navigation.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <script src="/static/js/local-storage-database.js"></script>
+    <script src="/static/js/user-data-manager.js"></script>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* Enhanced Dashboard Styles */
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            transition: var(--transition);
+        }
+
+        .dashboard-layout {
+            display: flex;
+            min-height: 100vh;
+            background: var(--bg-primary);
+        }
+
+        /* Task Specific Refinements */
+        .sidebar {
+            width: 280px;
+            padding: 2.5rem 1.5rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            background: var(--card-bg);
+            border-right: 1px solid var(--card-border);
+            backdrop-filter: var(--glass-blur);
+        }
+
+        .sidebar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            text-decoration: none;
+            padding: 0 1rem;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.875rem 1.25rem;
+            color: var(--text-secondary);
+            border-radius: var(--border-radius-md);
+            transition: var(--transition-base);
+            font-weight: 500;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background: var(--bg-tertiary);
+            color: var(--accent);
+        }
+
+        .sidebar-nav i {
+            width: 20px;
+            font-size: 1.1rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            background: var(--bg-primary);
+        }
+
+        /* Tasks Header */
+        .tasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2.5rem;
+            padding: 1.5rem;
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .tasks-header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tasks-header p {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1.25rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .user-menu:hover {
+            border-color: var(--accent);
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* Tasks Container */
+        .tasks-container {
+            display: grid;
+            gap: 2rem;
+        }
+
+        /* Tasks Section */
+        .tasks-section {
+            background: var(--card-bg);
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: var(--transition);
+        }
+
+        .tasks-section:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .tasks-section-header {
+            padding: 2rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-secondary);
+        }
+
+        .tasks-section-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .tasks-count {
+            background: var(--accent);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .tasks-list {
+            padding: 1rem;
+        }
+
+        /* Task Item Premium Styling */
+        .task-card {
+            padding: 1.5rem 2rem;
+            margin-bottom: 1rem;
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: 2rem;
+            cursor: pointer;
+        }
+
+        .task-check-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 2px solid var(--card-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition-base);
+            font-size: 0.875rem;
+            color: transparent;
+        }
+
+        .task-card.done .task-check-circle {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .task-card.done h3 {
+            text-decoration: line-through;
+            opacity: 0.6;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .task-description {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .task-badge {
+            padding: 0.35rem 0.875rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--bg-tertiary);
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .status-saving {
+            background: rgba(59, 130, 246, 0.1);
+            color: #3b82f6;
+        }
+
+        .status-ready {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        /* Add Task Button */
+        .add-task-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .add-task-btn:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: var(--shadow-xl);
+        }
+
+        /* Theme Selector */
+        .theme-selector {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 1000;
+        }
+
+        .theme-toggle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            border: none;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow-lg);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: var(--accent);
+            border: 2px solid var(--border);
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.1) rotate(180deg);
+            box-shadow: var(--shadow-xl);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .sidebar {
+                display: none;
+            }
+
+            .main-content {
+                padding: 1rem;
+            }
+
+            .tasks-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .theme-selector {
+                top: 1rem;
+                right: 1rem;
+            }
+
+            .theme-toggle {
+                width: 48px;
+                height: 48px;
+                font-size: 1.125rem;
+            }
+
+            .add-task-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 1.25rem;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.6s ease-out;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div>
+                <a href="/" class="sidebar-logo">
+                    <i class="fas fa-chart-line text-gradient"></i>
+                    <span>Growth Tracker</span>
+                </a>
+            </div>
+
+            <nav>
+                <ul class="sidebar-nav">
+                    <li><a href="/"><i class="fas fa-grid-2"></i> Dashboard</a></li>
+                    <li><a href="/tasks" class="active"><i class="fas fa-tasks"></i> Daily Tasks</a></li>
+                    <li><a href="/analytics"><i class="fas fa-chart-pie"></i> Analytics</a></li>
+                    <li><a href="/badges"><i class="fas fa-award"></i> Badges</a></li>
+                    <li><a href="/profile"><i class="fas fa-user-circle"></i> Profile</a></li>
+                    <li><a href="/settings"><i class="fas fa-sliders-h"></i> Settings</a></li>
+                </ul>
+            </nav>
+
+            <div style="margin-top: auto; padding: 1rem;">
+                <button class="btn btn-outline" style="width: 100%;" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Sign Out
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="tasks-header fade-in-up">
+                <div>
+                    <h1 class="text-gradient" id="welcomeMessage">Daily Discipline</h1>
+                    <p class="text-secondary" id="dateDisplay">--</p>
+                </div>
+                <div class="user-profile-summary glass-card" style="padding: 0.5rem 1rem;">
+                    <div id="userName" style="font-weight: 600; font-size: 0.9rem;">{{ user.name if user else 'User' }}
+                    </div>
+                </div>
+            </header>
+
+            <div class="progress-container fade-in-up" style="animation-delay: 0.1s;">
+                <div class="progress-stats">
+                    <span class="tasks-section-title">Your Progress</span>
+                    <span class="tasks-count" id="progressText">0/5</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-bar-fill" id="progressBarFill"></div>
+                </div>
+            </div>
+
+            <div id="tasks-container" class="tasks-list fade-in-up" style="animation-delay: 0.2s;">
+                <!-- Tasks will be rendered here via JS -->
+            </div>
+
+            <div class="submit-bar fade-in-up" style="animation-delay: 0.3s; margin-top: 3rem;">
+                <div class="submit-status" id="submitStatus">
+                    <i class="fas fa-info-circle"></i>
+                    <span id="submitStatusText">Select your progress for today.</span>
+                </div>
+                <button class="submit-btn" id="submitBtn" onclick="submitTasks()">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <span>Submit Today's Growth</span>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- Theme Selector -->
+    <div class="theme-selector">
+        <button class="theme-toggle" onclick="toggleTheme()">
+            <i class="fas fa-moon" id="themeIcon"></i>
+        </button>
+    </div>
+
+    <!-- Include Footer -->
+    <div id="footer-container"></div>
+
+    <script>
+        // Configuration
+        const HABITS_CONFIG = [
+            { id: 'physics', name: 'Physics Mastery', icon: 'fas fa-atom', color: '#ef4444', desc: '45 minutes core study' },
+            { id: 'additional_subject_chemistrymaths', name: 'Science/Math Focus', icon: 'fas fa-flask', color: '#10b981', desc: 'Chemistry or Maths practice' },
+            { id: 'exercise', name: 'Physical Peak', icon: 'fas fa-running', color: '#8b5cf6', desc: 'Pushups/Situps or Run' },
+            { id: 'wake_up', name: 'Early Riser', icon: 'fas fa-sun', color: '#f59e0b', desc: 'Out of bed before 6:00 AM' },
+            { id: 'screen_control', name: 'Mindful Tech', icon: 'fas fa-mobile-alt', color: '#64748b', desc: 'Wasteful time under 1 hour' }
+        ];
+
+        let currentSelections = {};
+
+        // Theme Logic
+        function initTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            const icon = document.getElementById('themeIcon');
+            if (icon) icon.className = savedTheme === 'light' ? 'fas fa-moon' : 'fas fa-sun';
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme');
+            const target = current === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', target);
+            localStorage.setItem('theme', target);
+            initTheme();
+        }
+
+        // Core App Logic
+        async function initTasks() {
+            initTheme();
+            renderDate();
+            await fetchTodayState();
+            renderTasks();
+            updateProgressUI();
+        }
+
+        function renderDate() {
+            const options = { weekday: 'long', month: 'long', day: 'numeric' };
+            document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('en-US', options);
+        }
+
+        async function fetchTodayState() {
+            try {
+                const response = await fetch('/api/historical-stats');
+                const result = await response.json();
+
+                if (result.status === 'success' && result.data.length > 0) {
+                    const todayStr = new Date().toISOString().split('T')[0];
+                    const todayRecord = result.data.find(r => r.date === todayStr);
+
+                    if (todayRecord) {
+                        HABITS_CONFIG.forEach(h => {
+                            currentSelections[h.id] = !!todayRecord[h.id];
+                        });
+                        const pill = document.getElementById('overallStatusPill');
+                        if (pill) {
+                            pill.className = 'status-pill status-saving';
+                            pill.innerHTML = '<i class="fas fa-history"></i><span>Today already submitted. You can update it.</span>';
+                        }
+                        const btn = document.getElementById('submitBtn');
+                        if (btn) btn.innerHTML = '<i class="fas fa-sync"></i><span>Update Progress</span>';
+                    } else {
+                        HABITS_CONFIG.forEach(h => currentSelections[h.id] = false);
+                    }
+                }
+            } catch (err) {
+                console.error("State fetch failed:", err);
+            }
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('tasks-container');
+            if (!container) return;
+            container.innerHTML = HABITS_CONFIG.map(habit => `
+                <div class="glass-card task-card animate-fade-in ${currentSelections[habit.id] ? 'done' : ''}" 
+                     onclick="toggleHabit('${habit.id}', this)">
+                    <div class="task-check-circle">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="task-info">
+                        <h3 style="font-size: 1.1rem; margin-bottom: 0.25rem;">${habit.name}</h3>
+                        <p class="text-secondary" style="font-size: 0.85rem;">${habit.desc}</p>
+                    </div>
+                    <div class="task-badge">
+                        <i class="${habit.icon}" style="color: ${habit.color}; margin-right: 0.5rem;"></i>
+                        Core
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function toggleHabit(id, el) {
+            currentSelections[id] = !currentSelections[id];
+            el.classList.toggle('done');
+            updateProgressUI();
+            el.style.transform = 'scale(0.98)';
+            setTimeout(() => el.style.transform = 'scale(1)', 100);
+        }
+
+        function updateProgressUI() {
+            const total = HABITS_CONFIG.length;
+            const completed = Object.values(currentSelections).filter(Boolean).length;
+            const percentage = (completed / total) * 100;
+
+            const txt = document.getElementById('progressText');
+            const fill = document.getElementById('progressBarFill');
+            if (txt) txt.textContent = `${completed}/${total} Completed`;
+            if (fill) fill.style.width = `${percentage}%`;
+        }
+
+        async function submitTasks() {
+            const btn = document.getElementById('submitBtn');
+            const toast = document.getElementById('submitStatus');
+            const toastText = document.getElementById('submitStatusText');
+
+            if (toast) toast.style.display = 'flex';
+            if (toastText) toastText.textContent = 'Syncing...';
+            if (btn) btn.disabled = true;
+
+            const payload = {
+                date: new Date().toISOString().split('T')[0],
+                data: {
+                    ...currentSelections,
+                    tasksCompleted: Object.values(currentSelections).filter(Boolean).length,
+                    tasksTotal: HABITS_CONFIG.length,
+                    tasksSubmitted: true
+                }
+            };
+
+            try {
+                const response = await fetch('/api/save-tasks', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                if (result.status === 'success') {
+                    if (toastText) toastText.textContent = 'Success!';
+                    setTimeout(() => window.location.href = '/', 1000);
+                } else {
+                    throw new Error(result.message);
+                }
+            } catch (err) {
+                if (toastText) toastText.textContent = 'Error: ' + err.message;
+                if (btn) btn.disabled = false;
+                setTimeout(() => { if (toast) toast.style.display = 'none'; }, 3000);
+            }
+        }
+
+        function logout() { window.location.href = '/logout'; }
+
+        // Start
+        document.addEventListener('DOMContentLoaded', initTasks);
+    </script>
+</body>
+
+</html>

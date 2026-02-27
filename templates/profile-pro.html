@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Profile</title>
+  <link rel="stylesheet" href="/static/css/professional.css" />
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="/">Dashboard</a> | <a href="/tasks">Tasks</a> | <a href="/logout">Logout</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Profile</h1>
+    {% if saved %}
+      <p style="color:green">Profile saved.</p>
+    {% endif %}
+    <form method="post" action="/profile">
+      <label for="email">Email</label><br />
+      <input id="email" name="email" value="{{ user.email }}" readonly /><br /><br />
+
+      <label for="name">Full Name</label><br />
+      <input id="name" name="name" value="{{ user.name or '' }}" placeholder="Your name" /><br /><br />
+
+      <button type="submit">Save Profile</button>
+    </form>
+  </main>
+</body>
+</html>
