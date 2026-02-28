@@ -121,13 +121,17 @@ def index():
     user_monthly = f'static/monthly_{email.replace("@", "_").replace(".", "_")}.png'
 
     def _run_analysis():
-        try:
-            radar = import_module('logic.radar_chart')
-            if hasattr(radar, 'generate_radar'):
-                radar.generate_radar(stats, user_radar)
-            generate_monthly_progress(None, user_monthly, user_email=email)
-        except Exception as e:
-            print(f'Background analysis error for {email}:', e)
+        # background thread needs the application context for database access and
+        # other Flask-specific utilities.  without it we'll see "working outside
+        # of application context" errors in the log.
+        with app.app_context():
+            try:
+                radar = import_module('logic.radar_chart')
+                if hasattr(radar, 'generate_radar'):
+                    radar.generate_radar(stats, user_radar)
+                generate_monthly_progress(None, user_monthly, user_email=email)
+            except Exception as e:
+                print(f'Background analysis error for {email}:', e)
 
     t = threading.Thread(target=_run_analysis, daemon=True)
     t.start()
